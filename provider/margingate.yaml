@@ -1,0 +1,91 @@
+provider: margingate
+label:
+  en_US: MarginGate
+description:
+  en_US: Hard spending limits for model calls. Each call is checked against your MarginGate budgets before it reaches OpenAI, DeepSeek, xAI or Mistral, with your own provider key.
+icon_small:
+  en_US: icon.svg
+icon_large:
+  en_US: icon.svg
+background: "#0B0B0B"
+help:
+  title:
+    en_US: Get a MarginGate key
+  url:
+    en_US: https://app.margingate.dev
+supported_model_types:
+  - llm
+configurate_methods:
+  - customizable-model
+model_credential_schema:
+  model:
+    label:
+      en_US: Model name
+    placeholder:
+      en_US: The provider's model name, e.g. gpt-4.1-mini or deepseek-chat
+  credential_form_schemas:
+    - variable: margingate_key
+      label:
+        en_US: MarginGate key
+      type: secret-input
+      required: true
+      placeholder:
+        en_US: mg_live_… from app.margingate.dev → API keys
+    - variable: api_key
+      label:
+        en_US: Provider API key
+      type: secret-input
+      required: true
+      placeholder:
+        en_US: Your own OpenAI, DeepSeek, xAI or Mistral key. Sent with each call, never stored by MarginGate.
+    - variable: margingate_url
+      label:
+        en_US: MarginGate URL
+      type: text-input
+      required: false
+      default: "https://api.margingate.dev"
+      placeholder:
+        en_US: https://api.margingate.dev
+    - variable: context_size
+      label:
+        en_US: Model context size
+      type: text-input
+      required: true
+      default: "128000"
+    - variable: max_tokens_to_sample
+      label:
+        en_US: Upper bound for max tokens
+      type: text-input
+      required: false
+      default: "16384"
+    - variable: function_calling_type
+      label:
+        en_US: Tool calling
+      type: select
+      required: false
+      default: tool_call
+      options:
+        - value: tool_call
+          label:
+            en_US: Tool call
+        - value: no_call
+          label:
+            en_US: Not supported
+    - variable: stream_function_calling
+      label:
+        en_US: Stream tool calls
+      type: select
+      required: false
+      default: supported
+      options:
+        - value: supported
+          label:
+            en_US: Supported
+        - value: not_supported
+          label:
+            en_US: Not supported
+extra:
+  python:
+    provider_source: provider/margingate.py
+    model_sources:
+      - "models/llm/llm.py"
