@@ -13,7 +13,7 @@ provider you chose.
   metadata (model, token counts, cost, timing, status) and stores prompt
   content only if you turn on captures for a key.
 
-- **The model provider** you choose (for example OpenAI, DeepSeek, xAI or Mistral)
+- **The model provider** you choose (for example OpenAI, Anthropic, DeepSeek, xAI or Mistral)
   receives the prompts and returns the answers under its own privacy policy and terms.
 
 The plugin itself stores nothing. MarginGate's full privacy policy:

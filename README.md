@@ -24,8 +24,8 @@ never stores it.
    (free for 5,000 calls a month). Set its monthly budget and per-call ceiling.
    For a separate budget per app, give each app its own key.
 2. In Dify: Settings → Model Provider → **MarginGate** → Add Model.
-   - **Model name**: the provider's name for it, e.g. `gpt-4.1-mini`, `deepseek-chat`.
-   - **MarginGate key** and your own **OpenAI, DeepSeek, xAI or Mistral key**.
+   - **Model name**: the provider's name for it, e.g. `gpt-4.1-mini`, `claude-haiku-5-5`, `deepseek-chat`.
+   - **MarginGate key** and your own **OpenAI, Anthropic, DeepSeek, xAI or Mistral key**.
 3. Optional: in an app's model settings, set **Agent name**, which is how the app appears
    on the dashboard. The default is `dify-app-<app id>`.
 
@@ -50,8 +50,11 @@ Dify; the key's limits above apply instead.
 
 ## Models
 
-OpenAI, DeepSeek, xAI (Grok) and Mistral chat models, through MarginGate's
-OpenAI-compatible API. Claude and Gemini are planned.
+OpenAI, Anthropic (Claude), DeepSeek, xAI (Grok) and Mistral chat models, through
+MarginGate's OpenAI-compatible API. MarginGate sends Claude calls to Anthropic's
+OpenAI-compatible endpoint: leave Temperature and Top P off for Claude (current
+Claude models refuse most values), and Claude's thinking is not returned.
+Gemini is planned.
 
 ## Source and support
 
