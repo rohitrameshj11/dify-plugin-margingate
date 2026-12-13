@@ -76,3 +76,32 @@ def test_schema_adds_only_the_agent_name():
     assert names[-1] == mg.AGENT_NAME
     assert not any(n.startswith("margingate_run") for n in names)
     assert "max_tokens" in names
+
+
+def test_gemini_thought_signature_survives_dify_history():
+    """Dify keeps only a tool call's id between turns; the signature rides in it and goes back as sent."""
+    from dify_plugin.entities.model.message import AssistantPromptMessage, ToolPromptMessage
+
+    m = mg.MarginGateLargeLanguageModel.__new__(mg.MarginGateLargeLanguageModel)
+    extra = {"google": {"thought_signature": "c2ln+/="}}
+    raw = [{"id": "function-call-1", "type": "function", "function": {"name": "get_weather", "arguments": '{"city":"Paris"}'}, "extra_content": extra}]
+    [call] = m._extract_response_tool_calls(raw)
+    assert call.id != "function-call-1" and call.function.name == "get_weather"
+
+    creds = {"function_calling_type": "tool_call"}
+    sent = m._convert_prompt_message_to_dict(AssistantPromptMessage(content="", tool_calls=[call]), creds)
+    assert sent["tool_calls"][0]["id"] == "function-call-1"
+    assert sent["tool_calls"][0]["extra_content"] == extra
+    result = m._convert_prompt_message_to_dict(ToolPromptMessage(content="18C", tool_call_id=call.id), creds)
+    assert result["tool_call_id"] == "function-call-1"
+
+
+def test_tool_calls_without_extra_content_are_unchanged():
+    from dify_plugin.entities.model.message import AssistantPromptMessage
+
+    m = mg.MarginGateLargeLanguageModel.__new__(mg.MarginGateLargeLanguageModel)
+    [call] = m._extract_response_tool_calls([{"id": "call_1", "type": "function", "function": {"name": "f", "arguments": "{}"}}])
+    assert call.id == "call_1"
+    sent = m._convert_prompt_message_to_dict(AssistantPromptMessage(content="", tool_calls=[call]), {"function_calling_type": "tool_call"})
+    assert sent["tool_calls"][0] == {"id": "call_1", "type": "function", "function": {"name": "f", "arguments": "{}"}}
+    assert mg.split_extra("call~mgx~not-base64!") == ("call~mgx~not-base64!", None)

@@ -37,7 +37,7 @@ model_credential_schema:
       type: secret-input
       required: true
       placeholder:
-        en_US: Your own OpenAI, Anthropic, DeepSeek, xAI or Mistral key. Sent with each call, never stored by MarginGate.
+        en_US: Your own OpenAI, Anthropic, Gemini, DeepSeek, xAI or Mistral key. Sent with each call, never stored by MarginGate.
     - variable: margingate_url
       label:
         en_US: MarginGate URL

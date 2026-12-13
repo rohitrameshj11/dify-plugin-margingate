@@ -7,17 +7,24 @@ with X-MarginGate-Agent so the dashboard shows cost per app.
 No run headers: Dify gives model plugins only a user id and an app id (no
 message or conversation id), so the calls of one answer cannot be grouped
 into a MarginGate run. The key's own limits apply to every call.
+
+Gemini 3 tool calls carry a thought signature (extra_content.google) that
+must come back with the call on the next request, or Google refuses it.
+Dify keeps a tool call's id between turns but drops every other field, so
+the signature travels inside the id and is put back before sending.
 """
 
 from __future__ import annotations
 
+import base64
+import json
 import re
 from collections.abc import Generator
 from typing import Any
 
 from dify_plugin.entities.model import AIModelEntity, I18nObject, ParameterRule, ParameterType
 from dify_plugin.entities.model.llm import LLMResult
-from dify_plugin.entities.model.message import PromptMessage, PromptMessageTool
+from dify_plugin.entities.model.message import AssistantPromptMessage, PromptMessage, PromptMessageTool
 from dify_plugin.interfaces.model.openai_compatible.llm import OAICompatLargeLanguageModel
 
 DEFAULT_URL = "https://api.margingate.dev"
@@ -25,6 +32,28 @@ DEFAULT_MAX_TOKENS = 4096  # without a limit, each call reserves the model's ful
 USER_AGENT = "dify-plugin-margingate/0.2.0"
 
 AGENT_NAME = "margingate_agent_name"
+# Between a tool call's own id and the provider data carried with it.
+CARRY = "~mgx~"
+
+
+def carry_extra(call_id: str, extra: Any) -> str:
+    """The id Dify stores for a tool call: its own id plus the provider's extra_content."""
+    if not isinstance(extra, dict) or not extra:
+        return call_id
+    packed = base64.urlsafe_b64encode(json.dumps(extra, separators=(",", ":")).encode()).decode()
+    return f"{call_id}{CARRY}{packed}"
+
+
+def split_extra(stored_id: Any) -> tuple[Any, dict | None]:
+    """The provider's own id and extra_content, from an id made by carry_extra."""
+    if not isinstance(stored_id, str) or CARRY not in stored_id:
+        return stored_id, None
+    call_id, packed = stored_id.split(CARRY, 1)
+    try:
+        extra = json.loads(base64.urlsafe_b64decode(packed.encode()))
+    except ValueError:
+        return stored_id, None
+    return call_id, extra if isinstance(extra, dict) else None
 
 
 def gateway_v1(credentials: dict) -> str:
@@ -93,6 +122,24 @@ class MarginGateLargeLanguageModel(OAICompatLargeLanguageModel):
             stream,
             user,
         )
+
+    def _extract_response_tool_calls(self, response_tool_calls: list[dict]) -> list[AssistantPromptMessage.ToolCall]:
+        calls = super()._extract_response_tool_calls(response_tool_calls)
+        named = [c for c in response_tool_calls or [] if c.get("function")]
+        for call, raw in zip(calls, named):
+            if call.id:
+                call.id = carry_extra(call.id, raw.get("extra_content"))
+        return calls
+
+    def _convert_prompt_message_to_dict(self, message: PromptMessage, credentials: dict | None = None) -> dict:
+        message_dict = super()._convert_prompt_message_to_dict(message, credentials)
+        for call in message_dict.get("tool_calls") or []:
+            call["id"], extra = split_extra(call.get("id"))
+            if extra:
+                call["extra_content"] = extra
+        if "tool_call_id" in message_dict:
+            message_dict["tool_call_id"], _ = split_extra(message_dict["tool_call_id"])
+        return message_dict
 
     def validate_credentials(self, model: str, credentials: dict) -> None:
         # Dify's check is a tiny call outside any app, named dify-app.
