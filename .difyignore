@@ -1,0 +1,13 @@
+# Left out of the .difypkg (dify plugin package)
+.git/
+.github/
+.gitignore
+.difyignore
+.env
+*.difypkg
+tests/
+.pytest_cache/
+__pycache__/
+*.py[cod]
+.venv/
+.DS_Store

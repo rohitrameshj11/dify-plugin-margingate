@@ -18,7 +18,7 @@ what each Dify app spends. (Dify itself shows $0 for custom models.)
 You keep your own provider key and pay your provider directly. MarginGate
 never stores it.
 
-## Set up
+## Setup
 
 1. Get a MarginGate key at [app.margingate.dev](https://app.margingate.dev) → API keys
    (free for 5,000 calls a month). Set its monthly budget and per-call ceiling.
@@ -28,6 +28,10 @@ never stores it.
    - **MarginGate key** and your own **OpenAI, DeepSeek, xAI or Mistral key**.
 3. Optional: in an app's model settings, set **Agent name**, which is how the app appears
    on the dashboard. The default is `dify-app-<app id>`.
+
+**Connection:** the plugin connects over HTTPS to `https://api.margingate.dev`
+(the **MarginGate URL** field, if you change it). A self-hosted Dify needs
+outbound access to that host; MarginGate then connects to your model provider.
 
 A refused call fails with MarginGate's code, for example `HARD_CAP_EXHAUSTED`
 (the monthly budget is used up). The full list is in the
@@ -49,10 +53,6 @@ Dify; the key's limits above apply instead.
 OpenAI, DeepSeek, xAI (Grok) and Mistral chat models, through MarginGate's
 OpenAI-compatible API. Claude and Gemini are planned.
 
-## Support
-
-support@margingate.dev · [margingate.dev](https://margingate.dev) · [status](https://margingate.dev/status)
-
 ## Source and support
 
-Source: https://github.com/rohitrameshj11/dify-plugin-margingate · Support: support@margingate.dev · [MarginGate](https://margingate.dev)
+Source: https://github.com/rohitrameshj11/dify-plugin-margingate · Support: support@margingate.dev · [margingate.dev](https://margingate.dev) · [status](https://margingate.dev/status)
